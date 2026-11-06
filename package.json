@@ -2,7 +2,30 @@
   "name": "shop-backend",
   "version": "0.1.0",
   "private": true,
+  "main": "dist/main.js",
   "engines": {
     "node": ">=26 <27"
+  },
+  "scripts": {
+    "build": "babel src -d dist",
+    "start": "node dist/main.js",
+    "start:dev": "nodemon --exec babel-node src/main.js",
+    "start:prod": "node dist/main.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.4.0",
+    "@nestjs/core": "^12.4.0",
+    "@nestjs/platform-express": "^12.4.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@babel/cli": "^8.1.0",
+    "@babel/core": "^8.1.0",
+    "@babel/node": "^8.0.6",
+    "@babel/plugin-proposal-decorators": "^8.0.2",
+    "@babel/plugin-transform-class-properties": "^8.0.1",
+    "@babel/preset-env": "^8.0.7",
+    "nodemon": "^3.1.14"
   }
 }
