@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthController } from './health.controller';
 import { buildDatabaseOptions } from './config/database.config';
 import { AuthModule } from './modules/auth/auth.module';
+import { CartModule } from './modules/cart/cart.module';
 import { ProductsModule } from './modules/products/products.module';
 
 @Module({
@@ -17,6 +18,7 @@ import { ProductsModule } from './modules/products/products.module';
     }),
     AuthModule,
     ProductsModule,
+    CartModule,
   ],
   controllers: [HealthController],
 })
