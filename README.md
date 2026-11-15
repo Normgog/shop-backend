@@ -169,6 +169,9 @@ PostgreSQL и Redis обязательны. При запуске приложе
 | `JWT_EXPIRES_IN` | `1d` | Время жизни JWT |
 | `ADMIN_EMAIL` | `admin@example.com` | Email администратора для seed |
 | `ADMIN_PASSWORD` | `admin12345` | Пароль администратора для seed |
+| `CLOUDINARY_CLOUD_NAME` | пусто | Имя облака Cloudinary для изображений товаров |
+| `CLOUDINARY_API_KEY` | пусто | API-ключ Cloudinary для загрузки изображений |
+| `CLOUDINARY_API_SECRET` | пусто | Секрет Cloudinary; хранится только в локальном `.env` или переменных окружения |
 
 Перед публичным деплоем обязательно замените `JWT_SECRET`, `POSTGRES_PASSWORD`
 и `ADMIN_PASSWORD`. Файл `.env` не должен попадать в Git.
