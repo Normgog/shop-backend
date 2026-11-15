@@ -1,13 +1,14 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient } from 'redis';
-import { buildRedisOptions, readCacheTtl } from '../../config/redis.config';
+import { buildCachePrefix, buildRedisOptions, readCacheTtl } from '../../config/redis.config';
 
 @Injectable()
 export class CacheService {
   constructor() {
     this.logger = new Logger(CacheService.name);
     this.ttl = readCacheTtl();
+    this.prefix = buildCachePrefix();
     this.client = createClient(buildRedisOptions());
     this.client.on('error', () => this.logger.warn('Redis connection error'));
   }
@@ -23,7 +24,7 @@ export class CacheService {
   }
 
   versionKey(namespace) {
-    return `shop-backend:cache:${namespace}:version`;
+    return `${this.prefix}:${namespace}:version`;
   }
 
   async remember(namespace, parameters, load) {
@@ -41,7 +42,7 @@ export class CacheService {
     const digest = createHash('sha256')
       .update(JSON.stringify(parameters))
       .digest('hex');
-    const key = `shop-backend:cache:${namespace}:${version}:${digest}`;
+    const key = `${this.prefix}:${namespace}:${version}:${digest}`;
     const cached = await this.client.get(key);
 
     if (cached !== null) {

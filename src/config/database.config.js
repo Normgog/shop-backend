@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { buildPostgresClientOptions } from './postgres.config';
 
 /**
  * TypeORM expects glob patterns with forward slashes, but `path.join`
@@ -18,16 +19,21 @@ function read(env, key, fallback) {
  * The same function is used by NestJS and by the TypeORM CLI
  * (`src/database/data-source.js`), so the settings never diverge.
  */
-export function buildDatabaseOptions(env = process.env) {
+export function buildDatabaseOptions(env = process.env, options = {}) {
   const nodeEnv = read(env, 'NODE_ENV', 'development');
+  const connection = buildPostgresClientOptions(env, options);
 
   return {
     type: 'postgres',
-    host: read(env, 'POSTGRES_HOST', 'localhost'),
-    port: Number(read(env, 'POSTGRES_PORT', 5432)),
-    username: read(env, 'POSTGRES_USER', 'shop'),
-    password: read(env, 'POSTGRES_PASSWORD', 'shop_password'),
-    database: read(env, 'POSTGRES_DB', 'shop_db'),
+    host: connection.host,
+    port: connection.port,
+    username: connection.user,
+    password: connection.password,
+    database: connection.database,
+    ssl: connection.ssl,
+    connectTimeoutMS: connection.connectionTimeoutMillis,
+    poolSize: 5,
+    extra: { enableChannelBinding: connection.enableChannelBinding },
     entities: [toGlobPath(path.join(__dirname, '..', '**', '*.entity.js'))],
     migrations: [
       toGlobPath(path.join(__dirname, '..', 'database', 'migrations', '*.js')),

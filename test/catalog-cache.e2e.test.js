@@ -4,9 +4,11 @@ const { test } = require('node:test');
 require('dotenv').config({ quiet: true });
 const { Client } = require('pg');
 const { createClient } = require('redis');
-const { buildRedisOptions, readCacheTtl } = require('../dist/config/redis.config');
+const { buildCachePrefix, buildRedisOptions, readCacheTtl } = require('../dist/config/redis.config');
+const { buildPostgresClientOptions } = require('../dist/config/postgres.config');
 
 const api = process.env.TEST_API_URL || 'http://localhost:3000';
+const cachePrefix = buildCachePrefix();
 
 async function request(path, { method = 'GET', token, body, status = 200 } = {}) {
   const response = await fetch(`${api}/api${path}`, {
@@ -26,13 +28,7 @@ test('catalog cache through the HTTP API', async (t) => {
   const marker = `cache-test-${randomUUID()}`;
   const redis = createClient(buildRedisOptions());
   redis.on('error', () => {});
-  const db = new Client({
-    host: process.env.POSTGRES_HOST || 'localhost',
-    port: Number(process.env.POSTGRES_PORT || 5432),
-    user: process.env.POSTGRES_USER || 'shop',
-    password: process.env.POSTGRES_PASSWORD || 'shop_password',
-    database: process.env.POSTGRES_DB || 'shop_db',
-  });
+  const db = new Client(buildPostgresClientOptions(process.env, { preferDirect: true }));
   let product;
   let customer;
   let adminToken;
@@ -65,10 +61,10 @@ test('catalog cache through the HTTP API', async (t) => {
   const otherQuery = `/products?search=${marker}&sort_by=title&order=desc&limit=5`;
 
   async function activeKeys() {
-    const version = await redis.get('shop-backend:cache:products:version');
+    const version = await redis.get(`${cachePrefix}:products:version`);
     const result = [];
     for await (const batch of redis.scanIterator({
-      MATCH: `shop-backend:cache:products:${version}:*`,
+      MATCH: `${cachePrefix}:products:${version}:*`,
     })) result.push(...batch);
     return result.sort();
   }
@@ -104,14 +100,14 @@ test('catalog cache through the HTTP API', async (t) => {
   });
 
   await t.test('validation and admin authorization still apply', async () => {
-    const version = await redis.get('shop-backend:cache:products:version');
+    const version = await redis.get(`${cachePrefix}:products:version`);
     await request('/products?min_price=20&max_price=10', { status: 400 });
     await request('/products?page=0', { status: 400 });
     await request(`/products/${product.id}`, { method: 'PATCH', body: { price: 1 }, status: 401 });
     await request(`/products/${product.id}`, {
       method: 'DELETE', token: customer.access_token, status: 403,
     });
-    assert.equal(await redis.get('shop-backend:cache:products:version'), version);
+    assert.equal(await redis.get(`${cachePrefix}:products:version`), version);
   });
 
   await t.test('prices, rating, search and pagination use independent cache entries', async () => {

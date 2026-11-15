@@ -13,6 +13,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-shop}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shop_password}
       POSTGRES_DB: ${POSTGRES_DB:-shop_db}
+      DATABASE_URL: ${DATABASE_URL:-}
+      DATABASE_URL_POOLED: ${DATABASE_URL_POOLED:-}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_URL: ${REDIS_URL:-}
