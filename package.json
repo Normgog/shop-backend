@@ -1,0 +1,44 @@
+{
+  "name": "shop-backend",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/main.js",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "build": "babel src -d dist",
+    "start": "node dist/main.js",
+    "start:dev": "nodemon --exec babel-node src/main.js",
+    "start:prod": "node dist/main.js",
+    "migration:run": "npm run build && typeorm migration:run -d dist/database/data-source.js",
+    "migration:revert": "npm run build && typeorm migration:revert -d dist/database/data-source.js",
+    "migration:show": "npm run build && typeorm migration:show -d dist/database/data-source.js",
+    "seed": "npm run build && node dist/database/seeds/seed.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.4.0",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^12.4.0",
+    "@nestjs/jwt": "^12.0.5",
+    "@nestjs/platform-express": "^12.4.0",
+    "@nestjs/typeorm": "^12.0.3",
+    "bcryptjs": "^3.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "dotenv": "^18.0.9",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "^1.1.2"
+  },
+  "devDependencies": {
+    "@babel/cli": "^8.1.0",
+    "@babel/core": "^8.1.0",
+    "@babel/node": "^8.0.6",
+    "@babel/plugin-proposal-decorators": "^8.0.2",
+    "@babel/plugin-transform-class-properties": "^8.0.1",
+    "@babel/preset-env": "^8.0.7",
+    "nodemon": "^3.1.14"
+  }
+}

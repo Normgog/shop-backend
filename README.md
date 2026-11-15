@@ -1,5 +1,396 @@
 # Shop Backend
 
-REST API интернет-магазина. Вариант 2.
+REST API интернет-магазина. Учебный проект, вариант 2.
 
-Стек: JavaScript, NestJS, TypeORM, PostgreSQL, Redis.
+Стек:
+
+- JavaScript + Babel;
+- NestJS;
+- PostgreSQL 17;
+- TypeORM;
+- Redis;
+- Docker / Docker Compose.
+
+## Что уже реализовано
+
+- регистрация и вход с хешированием паролей через bcrypt;
+- JWT и ролевой доступ (`customer` / `admin`);
+- каталог товаров с поиском, фильтрами, сортировкой и пагинацией на уровне SQL;
+- CRUD товаров для администратора;
+- каскадное удаление товара из корзин;
+- корзина пользователя: добавление, изменение и удаление позиций;
+- проверка остатков товара при работе с корзиной;
+- применение промокода `SAVE10` и расчёт скидки;
+- миграции TypeORM;
+- seed с администратором, промокодом `SAVE10` и тестовыми товарами;
+- Redis-контейнер для следующего этапа (кэширование каталога);
+- CORS для запросов с фронтенда.
+
+Redis-кэш, Cloudinary, облачная БД и деплой пока не реализованы. Это
+следующие этапы.
+
+## Требования
+
+Для запуска через Docker достаточно Docker Desktop с Docker Compose.
+
+Для локальной разработки нужны:
+
+```text
+Node.js 26.x
+npm 11.x
+```
+
+## Быстрый запуск через Docker
+
+1. Создайте `.env` из шаблона.
+
+PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Bash:
+
+```bash
+cp .env.example .env
+```
+
+2. Соберите и запустите сервисы:
+
+```bash
+docker compose up -d --build
+```
+
+3. Проверьте API:
+
+```text
+GET http://localhost:3000/api/health
+```
+
+Ожидаемый ответ:
+
+```json
+{ "status": "ok" }
+```
+
+4. Заполните базу тестовыми данными:
+
+```bash
+docker compose exec app node dist/database/seeds/seed.js
+```
+
+Миграции запускаются автоматически при старте контейнера `app`.
+
+Если порт `3000` занят, укажите другой порт:
+
+PowerShell:
+
+```powershell
+$env:PORT = "3100"
+docker compose up -d --build
+```
+
+Bash:
+
+```bash
+PORT=3100 docker compose up -d --build
+```
+
+Приложение будет доступно на `http://localhost:3100`.
+
+Остановить контейнеры:
+
+```bash
+docker compose down
+```
+
+Остановить контейнеры и удалить данные PostgreSQL и Redis:
+
+```bash
+docker compose down -v
+```
+
+## Локальная разработка
+
+1. Установите зависимости:
+
+```bash
+npm install
+```
+
+2. Создайте `.env` и при необходимости измените значения:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+3. Запустите PostgreSQL и Redis:
+
+```bash
+docker compose up -d postgres redis
+```
+
+4. Примените миграции и seed:
+
+```bash
+npm run migration:run
+npm run seed
+```
+
+5. Запустите сервер с перезагрузкой:
+
+```bash
+npm run start:dev
+```
+
+Для запуска без Docker-инфраструктуры используйте `npm run build && npm start`.
+PostgreSQL обязателен. Redis пока поднят как инфраструктура для следующего
+этапа, приложение к нему ещё не обращается.
+
+## Переменные окружения
+
+Все значения перечислены в `.env.example`.
+
+| Переменная | По умолчанию | Назначение |
+|---|---|---|
+| `NODE_ENV` | `development` | Режим приложения |
+| `PORT` | `3000` | Порт приложения и публикуемый порт Docker |
+| `POSTGRES_HOST` | `localhost` | Хост PostgreSQL |
+| `POSTGRES_PORT` | `5432` | Порт PostgreSQL |
+| `POSTGRES_USER` | `shop` | Пользователь PostgreSQL |
+| `POSTGRES_PASSWORD` | `shop_password` | Пароль PostgreSQL |
+| `POSTGRES_DB` | `shop_db` | Имя базы данных |
+| `REDIS_HOST` | `localhost` | Хост Redis |
+| `REDIS_PORT` | `6379` | Порт Redis |
+| `JWT_SECRET` | `change_me` | Секрет подписи JWT |
+| `JWT_EXPIRES_IN` | `1d` | Время жизни JWT |
+| `ADMIN_EMAIL` | `admin@example.com` | Email администратора для seed |
+| `ADMIN_PASSWORD` | `admin12345` | Пароль администратора для seed |
+
+Перед публичным деплоем обязательно замените `JWT_SECRET`, `POSTGRES_PASSWORD`
+и `ADMIN_PASSWORD`. Файл `.env` не должен попадать в Git.
+
+## API
+
+Базовый префикс: `/api`.
+
+### Служебные и auth
+
+| Метод | Путь | Доступ | Описание |
+|---|---|---|---|
+| `GET` | `/health` | публичный | Проверка работоспособности |
+| `POST` | `/auth/register` | публичный | Регистрация, роль `customer` |
+| `POST` | `/auth/login` | публичный | Вход, возвращает JWT |
+| `GET` | `/auth/me` | Bearer-токен | Данные из JWT |
+
+Регистрация:
+
+```bash
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "password": "password123",
+    "firstName": "Иван"
+  }'
+```
+
+Вход:
+
+```bash
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password123"}'
+```
+
+Защищённые запросы принимают заголовок:
+
+```text
+Authorization: Bearer <access_token>
+```
+
+### Каталог товаров
+
+| Метод | Путь | Доступ | Описание |
+|---|---|---|---|
+| `GET` | `/products` | публичный | Список товаров |
+| `GET` | `/products/:id` | публичный | Один товар |
+| `POST` | `/products` | `admin` | Создать товар |
+| `PATCH` | `/products/:id` | `admin` | Изменить товар |
+| `DELETE` | `/products/:id` | `admin` | Удалить товар |
+
+Query-параметры `GET /products`:
+
+| Параметр | Допустимые значения | По умолчанию |
+|---|---|---|
+| `page` | целое число от 1 | `1` |
+| `limit` | целое число от 1 до 100 | `12` |
+| `search` | подстрока в названии или описании, без учёта регистра | — |
+| `min_price` | число от 0 | — |
+| `max_price` | число от 0 | — |
+| `min_rating` | число от 0 до 5 | — |
+| `sort_by` | `price` или `title` | `created_at` |
+| `order` | `asc` или `desc` | `asc` при `sort_by`, иначе `desc` |
+
+Пример:
+
+```text
+GET /api/products?search=phone&min_price=10000&max_price=70000&min_rating=4.5&sort_by=price&order=asc&page=1&limit=12
+```
+
+Формат ответа:
+
+```json
+{
+  "items": [],
+  "meta": {
+    "total_items": 0,
+    "total_pages": 0,
+    "current_page": 1,
+    "limit": 12
+  }
+}
+```
+
+Создание товара под администратором:
+
+```bash
+curl -X POST http://localhost:3000/api/products \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <admin_token>" \
+  -d '{
+    "title": "Новый товар",
+    "description": "Описание товара",
+    "price": 999.99,
+    "rating": 4.5,
+    "images": [
+      "https://picsum.photos/seed/product-1/800/600",
+      "https://picsum.photos/seed/product-2/800/600",
+      "https://picsum.photos/seed/product-3/800/600"
+    ],
+    "stockQuantity": 10
+  }'
+```
+
+Для товара обязательны минимум три изображения. `GET /products` не требует
+токена. Маршруты изменения товаров возвращают `401` без токена и `403` для
+пользователя с ролью `customer`.
+
+### Корзина и промокод
+
+Все маршруты требуют JWT и работают только с корзиной текущего пользователя.
+
+| Метод | Путь | Описание |
+|---|---|---|
+| `GET` | `/cart` | Корзина, позиции и суммы |
+| `POST` | `/cart/items` | Добавить товар; повторное добавление увеличивает количество |
+| `PATCH` | `/cart/items/:id` | Установить новое количество |
+| `DELETE` | `/cart/items/:id` | Удалить позицию |
+| `POST` | `/cart/apply-promo` | Проверить промокод и рассчитать скидку |
+
+Добавление товара:
+
+```bash
+curl -X POST http://localhost:3000/api/cart/items \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <customer_token>" \
+  -d '{"productId":"<product_id>","quantity":2}'
+```
+
+`quantity` необязателен, по умолчанию `1`. Если товар уже есть в корзине,
+количество увеличивается. Сервер проверяет остаток `stock_quantity` и
+возвращает `400`, если запрошено больше, чем есть на складе.
+
+Ответ корзины:
+
+```json
+{
+  "id": "uuid",
+  "items": [
+    {
+      "id": "uuid",
+      "productId": "uuid",
+      "quantity": 2,
+      "product": {
+        "id": "uuid",
+        "title": "Pulse Air Headphones",
+        "price": 12990,
+        "images": [
+          "https://picsum.photos/seed/pulse-air-1/800/600",
+          "https://picsum.photos/seed/pulse-air-2/800/600",
+          "https://picsum.photos/seed/pulse-air-3/800/600"
+        ],
+        "stockQuantity": 24
+      },
+      "line_total": 25980
+    }
+  ],
+  "total_quantity": 2,
+  "subtotal": 25980,
+  "total": 25980
+}
+```
+
+Если корзины ещё нет, `GET /cart` возвращает `id: null` и пустой список.
+Корзина создаётся при первом добавлении товара.
+
+Применение промокода:
+
+```bash
+curl -X POST http://localhost:3000/api/cart/apply-promo \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <customer_token>" \
+  -d '{"code":"SAVE10"}'
+```
+
+```json
+{
+  "cart": { "items": [], "subtotal": 48950, "total": 48950 },
+  "promo": { "code": "SAVE10", "discount_percentage": 10 },
+  "subtotal": 48950,
+  "discount_amount": 4895,
+  "total": 44055
+}
+```
+
+Код промокода проверяется без учёта регистра. Неизвестный или выключенный
+промокод возвращает `400`. Скидка рассчитывается на текущее содержимое
+корзины, но не сохраняется в ней: каждый запрос `apply-promo` считает итог
+заново. Позже это можно заменить хранением выбранного промокода в заказе.
+
+Позицию другого пользователя нельзя изменить или удалить: сервер вернёт
+`404`, потому что ищет её только внутри корзины текущего пользователя.
+
+## Миграции
+
+Скрипты собирают проект и запускают TypeORM CLI:
+
+```bash
+npm run migration:show
+npm run migration:run
+npm run migration:revert
+```
+
+Docker-контейнер `app` выполняет уже скомпилированные миграции при каждом
+старте. TypeORM пропускает миграции, которые уже были применены.
+
+## Seed
+
+```bash
+npm run seed
+```
+
+Скрипт идемпотентен: повторный запуск не создаёт дубликаты. Он создаёт:
+
+- администратора с email и паролем из `ADMIN_EMAIL` / `ADMIN_PASSWORD`;
+- промокод `SAVE10` со скидкой 10%;
+- 8 тестовых товаров с тремя изображениями у каждого.
+
+Если пользователь с email администратора уже существует, ему будет выдана
+роль `admin`, но пароль не изменится.
+
+## CORS
+
+Сейчас приложение разрешает запросы с любых origin через `app.enableCors()`.
+Перед публичным деплоем стоит ограничить список доменов фронтенда.
