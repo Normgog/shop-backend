@@ -8,6 +8,6 @@ import { buildDatabaseOptions } from '../config/database.config';
 loadEnv({ quiet: true });
 
 // The TypeORM CLI requires exactly one DataSource export in this file.
-const dataSource = new DataSource(buildDatabaseOptions());
+const dataSource = new DataSource(buildDatabaseOptions(process.env, { preferDirect: true }));
 
 export default dataSource;

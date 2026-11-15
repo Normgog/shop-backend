@@ -12,7 +12,7 @@ test('Redis cache', async (t) => {
   t.after(async () => {
     try {
       for await (const keys of cache.client.scanIterator({
-        MATCH: `shop-backend:cache:${prefix}*`,
+        MATCH: `${cache.prefix}:${prefix}*`,
         COUNT: 100,
       })) {
         if (keys.length) await cache.client.unlink(keys);
@@ -26,7 +26,7 @@ test('Redis cache', async (t) => {
     const version = await cache.client.get(cache.versionKey(namespace));
     const keys = [];
     for await (const batch of cache.client.scanIterator({
-      MATCH: `shop-backend:cache:${namespace}:${version}:*`,
+      MATCH: `${cache.prefix}:${namespace}:${version}:*`,
     })) keys.push(...batch);
     return keys;
   }

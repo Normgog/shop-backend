@@ -11,6 +11,7 @@
     "start": "node dist/main.js",
     "start:dev": "nodemon --exec babel-node src/main.js",
     "start:prod": "node dist/main.js",
+    "test:unit": "npm run build && node --test test/database-config.test.js test/product-media.test.js",
     "test:integration": "npm run build && node --test --test-concurrency=1 test/*.test.js",
     "migration:run": "npm run build && typeorm migration:run -d dist/database/data-source.js",
     "migration:revert": "npm run build && typeorm migration:revert -d dist/database/data-source.js",
