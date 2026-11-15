@@ -1,3 +1,5 @@
+import { createPostgresSocket } from './postgres-socket';
+
 function parseDatabaseUrl(value, name) {
   try {
     const url = new URL(value);
@@ -16,6 +18,7 @@ function parseDatabaseUrl(value, name) {
       database: decodeURIComponent(url.pathname.slice(1)),
       ssl: { rejectUnauthorized: true },
       enableChannelBinding: url.searchParams.get('channel_binding') !== 'disable',
+      stream: createPostgresSocket,
     };
   } catch {
     // URL/parser errors can include the original URL and its password.
