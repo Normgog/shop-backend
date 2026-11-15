@@ -26,9 +26,10 @@ REST API интернет-магазина. Учебный проект, вар�
 - Redis-кэш каталога с TTL и инвалидацией после изменения товаров;
 - каталог из шести товаров фронтенда с фотографиями в Cloudinary;
 - повторяемая загрузка фотографий и обновление ссылок через seed;
+- подключение к облачной PostgreSQL Neon с TLS и пулером для API;
 - CORS для запросов с фронтенда.
 
-Облачная БД, Swagger и деплой пока не реализованы. Это
+Swagger и публичный деплой бэкенда пока не реализованы. Это
 следующие этапы.
 
 ## Требования
@@ -163,6 +164,8 @@ PostgreSQL. Загрузка фотографий в Cloudinary выполняе
 | `POSTGRES_USER` | `shop` | Пользователь PostgreSQL |
 | `POSTGRES_PASSWORD` | `shop_password` | Пароль PostgreSQL |
 | `POSTGRES_DB` | `shop_db` | Имя базы данных |
+| `DATABASE_URL` | пусто | Прямое подключение Neon для миграций и seed; резервное подключение API |
+| `DATABASE_URL_POOLED` | пусто | Pooled-подключение Neon для API; имеет приоритет над `DATABASE_URL` при запуске сервера |
 | `REDIS_HOST` | `localhost` | Хост Redis |
 | `REDIS_PORT` | `6379` | Порт Redis |
 | `REDIS_URL` | пусто | URL Redis (`redis://` или `rediss://`); имеет приоритет над хостом и портом |
@@ -177,6 +180,57 @@ PostgreSQL. Загрузка фотографий в Cloudinary выполняе
 
 Перед публичным деплоем обязательно замените `JWT_SECRET`, `POSTGRES_PASSWORD`
 и `ADMIN_PASSWORD`. Файл `.env` не должен попадать в Git.
+
+## Облачная база Neon
+
+Скопируйте строки подключения из Neon в локальный `.env`. Не включайте
+пароли или настоящие строки подключения в README и коммиты:
+
+```dotenv
+DATABASE_URL=postgresql://USER:PASSWORD@DIRECT_HOST/DATABASE?sslmode=require&channel_binding=require
+DATABASE_URL_POOLED=postgresql://USER:PASSWORD@POOLED_HOST/DATABASE?sslmode=require&channel_binding=require
+```
+
+Обе строки должны относиться к одной базе и одному endpoint Neon.
+Pooled-хост содержит суффикс `-pooler`; прямой хост его не содержит.
+Для API предпочтительна `DATABASE_URL_POOLED`. Миграции, их откат,
+просмотр статуса и seed используют прямую `DATABASE_URL`.
+Если задана только прямая строка, API тоже использует её.
+
+Соединения по URL используют TLS с проверкой сертификата и channel binding,
+если он не отключён в URL. Параметры разбираются до передачи драйверу `pg`,
+поэтому `sslmode=require` не может ослабить проверку сертификата. Соединение
+ожидается до 10 секунд; размер пула TypeORM — 5 подключений.
+`synchronize` остаётся выключенным: схема меняется миграциями.
+
+В Docker обе строки передаются сервису `app`. При запуске он применяет
+миграции через прямое подключение и запускает API через пулер:
+
+```bash
+docker compose up -d --build
+docker compose exec app node dist/database/seeds/seed.js
+```
+
+PostgreSQL из Compose остаётся доступным для локальной разработки, но
+при заданных URL приложение использует Neon. Перенос существующих локальных
+пользователей и корзин автоматически не выполняется. Seed создаёт
+администратора, SAVE10 и шесть товаров в выбранной облачной базе.
+
+Для возврата к локальной базе оставьте **обе** строки пустыми:
+
+```dotenv
+DATABASE_URL=
+DATABASE_URL_POOLED=
+```
+
+После этого используются прежние `POSTGRES_HOST`, `POSTGRES_PORT`,
+`POSTGRES_USER`, `POSTGRES_PASSWORD` и `POSTGRES_DB`. Пересоздайте контейнер
+`app` после изменения настроек. Ключи Redis автоматически разделяются
+по базе: локальный каталог и Neon не используют чужие кешированные страницы.
+Прямое и pooled-подключения одной базы используют общий кеш.
+
+Рекомендации Neon: [TypeORM](https://neon.com/docs/guides/typeorm),
+[прямые и pooled-подключения](https://neon.com/docs/connect/connection-pooling).
 
 ## API
 
@@ -487,6 +541,16 @@ docker run --rm --mount "type=bind,source=$($PWD.Path),target=/app" -w /app node
 ```bash
 npm run test:integration
 ```
+
+Проверки параметров подключения и медиа без PostgreSQL, Redis и ключей
+Cloudinary:
+
+```bash
+npm run test:unit
+```
+
+Интеграционные проверки подключаются к базе из тех же настроек, что и
+приложение, поэтому работают и с локальной PostgreSQL, и с Neon.
 
 `TEST_API_URL` задаёт адрес приложения (по умолчанию `http://localhost:3000`).
 Например, в PowerShell для порта 3100:
