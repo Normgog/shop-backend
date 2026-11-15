@@ -7,6 +7,7 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
   app.enableCors();
+  app.enableShutdownHooks();
 
   const port = Number(process.env.PORT) || 3000;
 
