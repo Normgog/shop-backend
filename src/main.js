@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { setupSwagger } from './config/swagger.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -8,6 +9,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.enableCors();
   app.enableShutdownHooks();
+  setupSwagger(app);
 
   const port = Number(process.env.PORT) || 3000;
 

@@ -1,0 +1,13 @@
+services:
+  app:
+    image: shop-backend-tests
+    build:
+      target: build
+    volumes:
+      - ./test:/app/test:ro
+    environment:
+      TEST_API_URL: http://app:3000
+    healthcheck:
+      disable: true
+    restart: "no"
+    command: ["node", "--test", "--test-concurrency=1"]
