@@ -33,7 +33,10 @@ export function buildDatabaseOptions(env = process.env, options = {}) {
     ssl: connection.ssl,
     connectTimeoutMS: connection.connectionTimeoutMillis,
     poolSize: 5,
-    extra: { enableChannelBinding: connection.enableChannelBinding },
+    extra: {
+      enableChannelBinding: connection.enableChannelBinding,
+      ...(connection.stream ? { stream: connection.stream } : {}),
+    },
     entities: [toGlobPath(path.join(__dirname, '..', '**', '*.entity.js'))],
     migrations: [
       toGlobPath(path.join(__dirname, '..', 'database', 'migrations', '*.js')),

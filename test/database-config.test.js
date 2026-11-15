@@ -1,9 +1,12 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { Client } = require('pg');
+const net = require('node:net');
+const { once } = require('node:events');
 const { buildPostgresClientOptions } = require('../dist/config/postgres.config');
 const { buildDatabaseOptions } = require('../dist/config/database.config');
 const { buildCachePrefix } = require('../dist/config/redis.config');
+const { createPostgresSocket } = require('../dist/config/postgres-socket');
 
 const directUrl = 'postgresql://user:p%40ss%3Aword%2Fvalue@ep-demo.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
 const pooledUrl = directUrl.replace('ep-demo.', 'ep-demo-pooler.');
@@ -46,6 +49,44 @@ test('without cloud URLs the existing local PostgreSQL settings still work', () 
   assert.equal(options.port, 5434);
   assert.equal(options.database, 'local-db');
   assert.equal(new Client(options).connectionParameters.ssl, false);
+  assert.equal(options.stream, undefined);
+});
+
+test('URL connections use separate PostgreSQL sockets without changing other network clients', () => {
+  const previous = net.getDefaultAutoSelectFamilyAttemptTimeout();
+  const options = buildPostgresClientOptions({ DATABASE_URL: directUrl });
+  const orm = buildDatabaseOptions({ DATABASE_URL: directUrl });
+  assert.equal(options.stream, createPostgresSocket);
+  assert.equal(orm.extra.stream, options.stream);
+  const first = new Client(options);
+  const second = new Client(options);
+  try {
+    assert.ok(first.connection.stream instanceof net.Socket);
+    assert.notEqual(first.connection.stream, second.connection.stream);
+    assert.equal(first.connectionParameters.ssl.rejectUnauthorized, true);
+    assert.equal(net.getDefaultAutoSelectFamilyAttemptTimeout(), previous);
+  } finally {
+    first.connection.stream.destroy();
+    second.connection.stream.destroy();
+  }
+});
+
+test('the PostgreSQL socket retains native TCP data and close behavior', async () => {
+  const server = net.createServer(socket => socket.end('connection-ready'));
+  const socket = createPostgresSocket();
+  try {
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const data = once(socket, 'data');
+    const closed = once(socket, 'close');
+    socket.connect(server.address().port, 'localhost');
+    assert.equal((await data)[0].toString(), 'connection-ready');
+    socket.end();
+    await closed;
+  } finally {
+    socket.destroy();
+    await new Promise(resolve => server.close(resolve));
+  }
 });
 
 test('misconfigured URLs cannot send migrations to another database or to PgBouncer', () => {
