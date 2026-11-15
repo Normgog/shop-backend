@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "premium-wireless-headphones",
+    "title": "Premium Wireless Headphones",
+    "description": "Experience immersive audio with our premium wireless headphones. Featuring advanced noise cancellation, 40-hour battery life, and studio-quality sound. Perfect for music enthusiasts and professionals who demand the best audio experience.",
+    "price": 299.99,
+    "rating": 4.5,
+    "stockQuantity": 20
+  },
+  {
+    "slug": "portable-bluetooth-speaker",
+    "title": "Portable Bluetooth Speaker",
+    "description": "Take your music anywhere with this powerful portable speaker. Delivers rich, immersive sound with deep bass. Waterproof design perfect for outdoor adventures and pool parties.",
+    "price": 129.99,
+    "rating": 3.7,
+    "stockQuantity": 20
+  },
+  {
+    "slug": "professional-dslr-camera",
+    "title": "Professional DSLR Camera",
+    "description": "Capture stunning images with this professional-grade DSLR camera. Features a full-frame sensor, 4K video recording, and exceptional low-light performance. Perfect for serious photographers and videographers.",
+    "price": 2499.99,
+    "rating": 5.0,
+    "stockQuantity": 20
+  },
+  {
+    "slug": "professional-laptop-pro",
+    "title": "Professional Laptop Pro",
+    "description": "Powerful performance meets sleek design in this professional laptop. Equipped with the latest processor, stunning display, and all-day battery life. Ideal for creative professionals and power users.",
+    "price": 1899.99,
+    "rating": 4.8,
+    "stockQuantity": 20
+  },
+  {
+    "slug": "smart-fitness-watch-ultra",
+    "title": "Smart Fitness Watch Ultra",
+    "description": "Track your fitness goals with precision and style. Features advanced health monitoring, GPS tracking, and a vibrant always-on display. Water-resistant and built for active lifestyles.",
+    "price": 449.99,
+    "rating": 2.5,
+    "stockQuantity": 20
+  },
+  {
+    "slug": "ultra-thin-tablet-pro",
+    "title": "Ultra-Thin Tablet Pro",
+    "description": "Experience productivity and entertainment on a stunning display. This ultra-thin tablet features powerful performance, all-day battery, and support for stylus input. Perfect for work and play.",
+    "price": 799.99,
+    "rating": 4.0,
+    "stockQuantity": 20
+  }
+]

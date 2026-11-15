@@ -1,0 +1,164 @@
+{
+  "premium-wireless-headphones": {
+    "sources": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.2.jpg/960px-Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.2.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.2.jpg",
+        "author": "www.digitalpush.net",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg/960px-Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg",
+        "author": "www.digitalpush.net",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.4.jpg/960px-Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.4.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.4.jpg",
+        "author": "www.digitalpush.net",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      }
+    ],
+    "images": [
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746582/shop-backend/products/premium-wireless-headphones/802b03909c22449009da30cc.jpg",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746583/shop-backend/products/premium-wireless-headphones/ff9634a85644b440c3f5c5ba.jpg",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746584/shop-backend/products/premium-wireless-headphones/deef48bdfc44c4e6a3f526ff.jpg"
+    ]
+  },
+  "portable-bluetooth-speaker": {
+    "sources": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/JBL_Flip_3_bluetooth_speaker_%28DSCF2653%29.jpg/960px-JBL_Flip_3_bluetooth_speaker_%28DSCF2653%29.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:JBL_Flip_3_bluetooth_speaker_(DSCF2653).jpg",
+        "author": "Trougnouf",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/JBL_Flip_4.jpg/960px-JBL_Flip_4.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:JBL_Flip_4.jpg",
+        "author": "Freekhou5",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/JBL_Flip_bluetooth_speaker.jpg/960px-JBL_Flip_bluetooth_speaker.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:JBL_Flip_bluetooth_speaker.jpg",
+        "author": "Gpkp",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    ],
+    "images": [
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746585/shop-backend/products/portable-bluetooth-speaker/f229d23ee74d3ef40a7cb10c.jpg",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746586/shop-backend/products/portable-bluetooth-speaker/c3ae557dca01cb98b360e867.jpg",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746586/shop-backend/products/portable-bluetooth-speaker/799914d75841e1ba06e4a11a.jpg"
+    ]
+  },
+  "professional-dslr-camera": {
+    "sources": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Canon_11.JPG/960px-Canon_11.JPG",
+        "page": "https://commons.wikimedia.org/wiki/File:Canon_11.JPG",
+        "author": "Lpham96",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Canon_EOS_Rebel_T5i.jpg/960px-Canon_EOS_Rebel_T5i.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Canon_EOS_Rebel_T5i.jpg",
+        "author": "Dave Dugdale",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Canon_13.JPG/960px-Canon_13.JPG",
+        "page": "https://commons.wikimedia.org/wiki/File:Canon_13.JPG",
+        "author": "Lpham96",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    ],
+    "images": [
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746809/shop-backend/products/professional-dslr-camera/520aec568620f8e44b04fb3d.jpg",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746810/shop-backend/products/professional-dslr-camera/9cb36717a12de8b38dce126c.jpg",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746811/shop-backend/products/professional-dslr-camera/5a140cf3341009f7d2448a35.jpg"
+    ]
+  },
+  "professional-laptop-pro": {
+    "sources": [
+      {
+        "url": "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp",
+        "page": "https://dummyjson.com/products/78",
+        "author": "DummyJSON demo dataset"
+      },
+      {
+        "url": "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/2.webp",
+        "page": "https://dummyjson.com/products/78",
+        "author": "DummyJSON demo dataset"
+      },
+      {
+        "url": "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/3.webp",
+        "page": "https://dummyjson.com/products/78",
+        "author": "DummyJSON demo dataset"
+      }
+    ],
+    "images": [
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746812/shop-backend/products/professional-laptop-pro/a3184af32e14b85b5e17bf92.webp",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746813/shop-backend/products/professional-laptop-pro/555400acb45b8adf6e5c8cc2.webp",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746814/shop-backend/products/professional-laptop-pro/9a0dc6a6b1cf8fcb5840b6d4.webp"
+    ]
+  },
+  "smart-fitness-watch-ultra": {
+    "sources": [
+      {
+        "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/1.webp",
+        "page": "https://dummyjson.com/products/106",
+        "author": "DummyJSON demo dataset"
+      },
+      {
+        "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/2.webp",
+        "page": "https://dummyjson.com/products/106",
+        "author": "DummyJSON demo dataset"
+      },
+      {
+        "url": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/3.webp",
+        "page": "https://dummyjson.com/products/106",
+        "author": "DummyJSON demo dataset"
+      }
+    ],
+    "images": [
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746815/shop-backend/products/smart-fitness-watch-ultra/f1ef55163faf3f8cc9cca304.webp",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746816/shop-backend/products/smart-fitness-watch-ultra/a42b64c52d5801f84020e19f.webp",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746817/shop-backend/products/smart-fitness-watch-ultra/1902f8c3294332eae2404507.webp"
+    ]
+  },
+  "ultra-thin-tablet-pro": {
+    "sources": [
+      {
+        "url": "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/1.webp",
+        "page": "https://dummyjson.com/products/159",
+        "author": "DummyJSON demo dataset"
+      },
+      {
+        "url": "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/2.webp",
+        "page": "https://dummyjson.com/products/159",
+        "author": "DummyJSON demo dataset"
+      },
+      {
+        "url": "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/3.webp",
+        "page": "https://dummyjson.com/products/159",
+        "author": "DummyJSON demo dataset"
+      }
+    ],
+    "images": [
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746818/shop-backend/products/ultra-thin-tablet-pro/2c67c4a083acac549dd4e444.webp",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746819/shop-backend/products/ultra-thin-tablet-pro/cdfde7dcedcc1e722c8dd9dd.webp",
+      "https://res.cloudinary.com/tzdcvdza/image/upload/v1794746820/shop-backend/products/ultra-thin-tablet-pro/69b43eda784c4504276ad1d1.webp"
+    ]
+  }
+}

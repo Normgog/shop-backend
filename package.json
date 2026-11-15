@@ -7,7 +7,7 @@
     "node": ">=26 <27"
   },
   "scripts": {
-    "build": "babel src -d dist",
+    "build": "babel src -d dist --copy-files",
     "start": "node dist/main.js",
     "start:dev": "nodemon --exec babel-node src/main.js",
     "start:prod": "node dist/main.js",
@@ -15,7 +15,9 @@
     "migration:run": "npm run build && typeorm migration:run -d dist/database/data-source.js",
     "migration:revert": "npm run build && typeorm migration:revert -d dist/database/data-source.js",
     "migration:show": "npm run build && typeorm migration:show -d dist/database/data-source.js",
-    "seed": "npm run build && node dist/database/seeds/seed.js"
+    "seed": "npm run build && node dist/database/seeds/seed.js",
+    "media:check": "npm run build && node dist/media/check-cloudinary.js",
+    "media:upload": "npm run build && node dist/media/upload-product-images.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.4.0",
@@ -27,6 +29,7 @@
     "bcryptjs": "^3.0.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "cloudinary": "^2.11.0",
     "dotenv": "^18.0.9",
     "pg": "^8.23.1",
     "redis": "^6.3.1",
