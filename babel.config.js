@@ -9,6 +9,7 @@ module.exports = {
     ],
   ],
   plugins: [
+    './tools/babel-plugin-nest-parameter-decorators.js',
     ['@babel/plugin-proposal-decorators', { version: 'legacy' }],
     ['@babel/plugin-transform-class-properties', { loose: true }],
   ],
