@@ -33,15 +33,36 @@ export class CartService {
     return this.cartsRepository.findOneBy({ userId });
   }
 
-  async getOrCreateCart(userId) {
-    const existingCart = await this.findCart(userId);
+  findCartForUpdate(manager, userId) {
+    // Serialize all changes to a user's cart, including adding a new item.
+    return manager.findOne(Cart, {
+      where: { userId },
+      lock: { mode: 'pessimistic_write' },
+    });
+  }
 
-    if (existingCart) {
-      return existingCart;
+  async getOrCreateCartForUpdate(manager, userId) {
+    const cart = await this.findCartForUpdate(manager, userId);
+    if (cart) return cart;
+
+    // Another transaction may create the first cart after our lookup.
+    await manager.query(
+      'INSERT INTO carts (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING',
+      [userId],
+    );
+    return this.findCartForUpdate(manager, userId);
+  }
+
+  async findProductForStockCheck(manager, id) {
+    // Keep the checked stock valid until the cart change commits.
+    const product = await manager.findOne(Product, {
+      where: { id },
+      lock: { mode: 'pessimistic_read' },
+    });
+    if (!product) {
+      throw new NotFoundException('Product not found');
     }
-
-    const cart = this.cartsRepository.create({ userId });
-    return this.cartsRepository.save(cart);
+    return product;
   }
 
   async getCart(userId) {
@@ -50,80 +71,55 @@ export class CartService {
   }
 
   async addItem(userId, dto) {
-    const product = await this.productsRepository.findOneBy({
-      id: dto.productId,
+    const cart = await this.cartsRepository.manager.transaction(async (manager) => {
+      const cart = await this.getOrCreateCartForUpdate(manager, userId);
+      const product = await this.findProductForStockCheck(manager, dto.productId);
+      const key = { cartId: cart.id, productId: product.id };
+      const existingItem = await manager.findOneBy(CartItem, key);
+      const quantity = (existingItem?.quantity ?? 0) + (dto.quantity ?? 1);
+
+      this.assertStock(product, quantity);
+
+      const item = existingItem ?? manager.create(CartItem, key);
+      item.quantity = quantity;
+      await manager.save(CartItem, item);
+      return cart;
     });
-
-    if (!product) {
-      throw new NotFoundException('Product not found');
-    }
-
-    const cart = await this.getOrCreateCart(userId);
-    const quantity = dto.quantity ?? 1;
-    const existingItem = await this.cartItemsRepository.findOneBy({
-      cartId: cart.id,
-      productId: product.id,
-    });
-    const nextQuantity = (existingItem?.quantity ?? 0) + quantity;
-
-    this.assertStock(product, nextQuantity);
-
-    if (existingItem) {
-      existingItem.quantity = nextQuantity;
-      await this.cartItemsRepository.save(existingItem);
-    } else {
-      await this.cartItemsRepository.save(
-        this.cartItemsRepository.create({
-          cartId: cart.id,
-          productId: product.id,
-          quantity,
-        }),
-      );
-    }
 
     return this.buildCartResponse(cart);
   }
 
   async updateItem(userId, itemId, dto) {
-    const cart = await this.findCart(userId);
+    const cart = await this.cartsRepository.manager.transaction(async (manager) => {
+      const { cart, item } = await this.findCartItemForUpdate(manager, userId, itemId);
+      const product = await this.findProductForStockCheck(manager, item.productId);
+      this.assertStock(product, dto.quantity);
 
-    if (!cart) {
-      throw new NotFoundException('Cart item not found');
-    }
-
-    const item = await this.cartItemsRepository.findOneBy({
-      id: itemId,
-      cartId: cart.id,
+      item.quantity = dto.quantity;
+      await manager.save(CartItem, item);
+      return cart;
     });
-
-    if (!item) {
-      throw new NotFoundException('Cart item not found');
-    }
-
-    const product = await this.productsRepository.findOneBy({
-      id: item.productId,
-    });
-
-    if (!product) {
-      throw new NotFoundException('Product not found');
-    }
-
-    this.assertStock(product, dto.quantity);
-
-    item.quantity = dto.quantity;
-    await this.cartItemsRepository.save(item);
 
     return this.buildCartResponse(cart);
   }
 
   async removeItem(userId, itemId) {
-    const cart = await this.findCart(userId);
+    const cart = await this.cartsRepository.manager.transaction(async (manager) => {
+      const { cart, item } = await this.findCartItemForUpdate(manager, userId, itemId);
+      await manager.remove(CartItem, item);
+      return cart;
+    });
+    return this.buildCartResponse(cart);
+  }
+
+  async findCartItemForUpdate(manager, userId, itemId) {
+    const cart = await this.findCartForUpdate(manager, userId);
 
     if (!cart) {
       throw new NotFoundException('Cart item not found');
     }
 
-    const item = await this.cartItemsRepository.findOneBy({
+    const item = await manager.findOneBy(CartItem, {
       id: itemId,
       cartId: cart.id,
     });
@@ -132,9 +128,7 @@ export class CartService {
       throw new NotFoundException('Cart item not found');
     }
 
-    await this.cartItemsRepository.remove(item);
-
-    return this.buildCartResponse(cart);
+    return { cart, item };
   }
 
   async applyPromo(userId, code) {
