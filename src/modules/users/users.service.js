@@ -1,5 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { QueryFailedError } from 'typeorm';
 import { User } from './entities/user.entity';
 
 @Injectable()
@@ -22,13 +23,24 @@ export class UsersService {
     return this.usersRepository.findOneBy({ id });
   }
 
-  create(data) {
+  async create(data) {
     const user = this.usersRepository.create({
       ...data,
       email: this.normalizeEmail(data.email),
     });
 
-    return this.usersRepository.save(user);
+    try {
+      return await this.usersRepository.save(user);
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        error.driverError.code === '23505' &&
+        error.driverError.constraint === 'UQ_users_email'
+      ) {
+        throw new ConflictException('Email is already registered');
+      }
+      throw error;
+    }
   }
 
   /**
